@@ -1,34 +1,81 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Reconnect",
-  "description": "Guide a computer and a mirrored Wi-Fi signal together past firewalls and Ice Walkers in this free puzzle game you play in your browser.",
-  "about": "Your prankster colleague Silly Sam has knocked your work computer offline again, and only you can reconnect it. Every arrow press moves the computer one way and the Wi-Fi signal the opposite way, so you have to steer both at once and bring them onto exactly the same spot without brushing a single green firewall.\n\nEach of the five days adds a new prank. On Day 2 you must collect two keys, and one of them flips your controls. Day 3 brings Ice Walkers that copy your moves and must never touch you, each other, or a wall. Day 4 adds firewalls that slide back and forth, and Day 5 throws everything together. It is a short, tricky puzzle about mirrored movement, careful planning and good timing.\n\nOriginally created by AviKKi and Gilbishkosma for js13kGames 2018 as Connect.",
-  "howToPlay": "Each move shifts the computer in the direction you press and the Wi-Fi signal in the opposite direction. Bring them onto the same spot to reconnect and clear the day. Touching a firewall ends the attempt, and from Day 3 the Ice Walkers must not touch you, each other, or a firewall. Clear all five days to win.",
+  "description": "Steer a little router bot and its mirrored signal back together across eight tower floors in this free puzzle game you play in your browser.",
+  "about": "Somewhere in the signal tower, a round little router bot has lost its signal. The trouble is that the signal will not sit still: every step the bot takes, the violet signal ring drifts exactly the opposite way. You steer both at once, and the floor is only reconnected when the two of them land on precisely the same square.\n\nWalls are your best friends, because they block the bot and the signal separately — push one of you against a wall and the other keeps moving, which is how you change your spacing. Eight floors add new trouble one piece at a time: striped static fields that zap the attempt, golden keys that must all be collected before the meeting counts, swap pads that exchange your places, and patrol sparks that step along their route after every move you make, with a dotted ring showing where they land next.\n\nEvery floor has a par, worked out exactly, and beating it pays the big points. Gentle mode gives endless undos and hints, Classic rations them, and Overdrive multiplies your score by one and a half. Unlocked floors and best scores are saved on your device.",
+  "howToPlay": "Arrow keys, WASD, swipe or the on-screen pad move the teal bot one square; the violet signal ring mirrors you in the opposite direction. Walls block each of you separately. Collect every golden key, avoid striped static and patrol sparks, then bring bot and signal onto the same square to reconnect the floor. Space waits a turn, U undoes, H hints.",
   "controls": [
-    { "input": "Arrow keys / WASD", "action": "Move (the signal mirrors you)" },
-    { "input": "Space / Enter", "action": "Continue, start or retry" },
-    { "input": "R", "action": "Restart the current day" },
-    { "input": "On-screen D-pad", "action": "Move, OK to continue, ↻ to restart" },
-    { "input": "Tap", "action": "Continue, start or retry" }
+    {
+      "input": "Arrow keys / WASD",
+      "action": "Move the bot (the signal mirrors you)"
+    },
+    {
+      "input": "Swipe / on-screen pad",
+      "action": "Move the bot (the signal mirrors you)"
+    },
+    {
+      "input": "Space",
+      "action": "Wait a turn (patrol sparks still step)"
+    },
+    {
+      "input": "U / H",
+      "action": "Undo / hint"
+    },
+    {
+      "input": "R",
+      "action": "Restart the current floor"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause or resume"
+    },
+    {
+      "input": "M",
+      "action": "Mute or unmute"
+    }
   ],
   "tips": [
-    "The computer and the signal always meet in the middle of the board, so plan your route around the centre.",
-    "Pushing against the outer border stops one piece while the mirrored one keeps moving, which is how you change their spacing.",
-    "On Day 2, the white key flips your controls and the blue key flips them back.",
-    "On Day 4, wait for the sliding firewalls to move away before you slip past them."
+    "Push one of you against a wall while the other keeps moving — that is the only way to change your spacing.",
+    "The dotted ring shows where a patrol spark steps next; sometimes waiting with Space is the safest move.",
+    "Meeting early does nothing until every golden key is collected, so plan the key route first.",
+    "A swap pad exchanges your places, which can put the bot on the far side of a wall it could never cross.",
+    "Par is exact: if the hint says you are over it, an undo or two may still save the big points."
   ],
   "faq": [
-    { "question": "Is Reconnect free to play?", "answer": "Yes. Reconnect is completely free and runs in your browser, with no download or sign-up." },
-    { "question": "Can I play Reconnect on a phone or tablet?", "answer": "Yes. On touch screens an on-screen D-pad appears next to the board, and you tap to continue; it works in both portrait and landscape." },
-    { "question": "Is my progress saved?", "answer": "Yes. The last day you reached is saved in your browser, so you can pick Continue on the title screen and carry on from there." }
+    {
+      "question": "Is Reconnect free to play?",
+      "answer": "Yes. Reconnect is completely free and runs right in your browser, with no download or sign-up."
+    },
+    {
+      "question": "Can I play Reconnect on a phone or tablet?",
+      "answer": "Yes. Swipe on the board or use the on-screen pad; it works in both portrait and landscape."
+    },
+    {
+      "question": "What happens if I touch the static?",
+      "answer": "The attempt is zapped: the floor resets and you lose 100 points, but your score and unlocked floors are kept."
+    },
+    {
+      "question": "Is my progress saved?",
+      "answer": "Yes. Unlocked floors, your continue point and best score per mode are saved in your browser."
+    }
   ],
   "category": "Puzzle",
-  "tags": ["puzzle", "maze", "mirror", "logic", "retro"],
-  "author": "AviKKi & Gilbishkosma",
+  "tags": [
+    "puzzle",
+    "mirror",
+    "logic",
+    "grid",
+    "brain teaser"
+  ],
+  "author": "PewPlay",
   "playMode": "SinglePlayer",
   "orientation": "any",
   "cover": "cover.png",
-  "screenshots": ["screenshots/1.png", "screenshots/2.png", "screenshots/3.png"],
+  "screenshots": [
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
+  ],
   "added": "2026-09-28",
   "draft": false
 }
