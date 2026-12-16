@@ -1,9 +1,18 @@
 /* Reconnect — PewPlay original. Mirrored-movement puzzle written from
-   scratch: levels, graphics and sounds are generated in code. */
+   scratch: levels, graphics and sounds are generated in code.
+   Zero-bar dawn HUD: mode top-left, big moves/keys/score board
+   top-centre, red fullscreen + undo/hint/pause/sound top-right,
+   swipe on the board and a ghost WAIT button on touch. */
 (function () {
   'use strict';
 
-  var W = 960, H = 720;
+  var W = 960, H = 720, DPR = 1;
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    if (typeof draw === 'function') draw(performance.now());
+  }
   var MODES = {
     gentle:    { label: 'Gentle',        undo: Infinity, hints: Infinity, mult: 1 },
     classic:   { label: 'Classic',       undo: 5,        hints: 3,        mult: 1 },
@@ -104,7 +113,9 @@
   function $(id) { return document.getElementById(id); }
   var canvas = $('game'), ctx = canvas.getContext('2d');
   var els = {
-    play: $('play'), start: $('start'), overlay: $('overlay'), banner: $('banner'),
+    start: $('start'), overlay: $('overlay'), banner: $('banner'),
+    hudMode: $('hud-mode'), hudModeName: $('hud-mode-name'), hudModeSub: $('hud-mode-sub'),
+    scoreboard: $('scoreboard'), btnWait: $('btn-wait'), btnFs: $('btn-fullscreen'),
     floor: $('stat-floor'), moves: $('stat-moves'), par: $('stat-par'),
     keys: $('stat-keys'), score: $('stat-score'), log: $('log'), record: $('record'),
     floors: $('floors'),
@@ -252,11 +263,13 @@
   }
   function keysGot() { var n = 0, m = mask; while (m) { n += m & 1; m >>= 1; } return n; }
   function hud() {
-    els.floor.textContent = (S.floor + 1) + '/' + LEVELS.length;
+    els.floor.textContent = 'floor ' + (S.floor + 1) + '/' + LEVELS.length;
     els.moves.textContent = moves;
-    els.par.textContent = PARS[S.floor];
+    els.par.textContent = 'par ' + PARS[S.floor];
     els.keys.textContent = '◆ ' + keysGot() + '/' + lv.keys.length;
     els.score.textContent = S.score;
+    els.hudModeName.textContent = MODES[mode].label;
+    els.hudModeSub.textContent = 'Floor ' + (S.floor + 1) + '/' + LEVELS.length + ' · ' + lv.name;
     els.btnUndo.disabled = !history.length || undosLeft <= 0;
     els.btnHint.disabled = hintsLeft <= 0;
   }
@@ -273,11 +286,17 @@
         (lv.keys.length ? ' Collect ' + lv.keys.length + ' key' + (lv.keys.length > 1 ? 's' : '') + ' ◆, then meet.' : ' Meet on one square.'));
     banner('Floor ' + (idx + 1) + ' · ' + lv.name);
   }
+  function showHud(on) {
+    [els.hudMode, els.scoreboard, els.log, els.btnWait,
+     els.btnUndo, els.btnHint, els.btnPause].forEach(function (el) {
+      el.classList.toggle('hidden', !on);
+    });
+  }
   function startRun(floor) {
     S = freshRun(floor); S.running = true;
     els.start.classList.add('hidden');
     els.overlay.classList.add('hidden');
-    els.play.classList.remove('hidden');
+    showHud(true);
     loadFloor(floor, false);
   }
 
@@ -397,13 +416,37 @@
 
   /* ---------- drawing ---------- */
   function cellGeom() {
-    var cs = Math.min((W - 80) / lv.w, (H - 80) / lv.h);
-    return { cs: cs, ox: (W - cs * lv.w) / 2, oy: (H - cs * lv.h) / 2 };
+    /* board sits between the HUD rows and the log line, never under them */
+    var portrait = W < 640;
+    var top = portrait ? 168 : 122, bottom = 74;
+    var availW = W - (portrait ? 32 : 64), availH = H - top - bottom;
+    var cs = Math.max(18, Math.min(availW / lv.w, availH / lv.h));
+    return { cs: cs, ox: (W - cs * lv.w) / 2, oy: top + Math.max(0, (availH - cs * lv.h) / 2) };
   }
   function draw(now) {
     var g = cellGeom(), cs = g.cs;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.save();
-    ctx.fillStyle = '#1b1035'; ctx.fillRect(0, 0, W, H);
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    if (dark) { sky.addColorStop(0, '#2e221a'); sky.addColorStop(0.6, '#3d2c1e'); sky.addColorStop(1, '#4a3423'); }
+    else { sky.addColorStop(0, '#fdeeda'); sky.addColorStop(0.55, '#fbe3c2'); sky.addColorStop(1, '#eebd84'); }
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    /* low dawn sun + dotted signal arcs, kept quiet behind the board */
+    ctx.fillStyle = dark ? 'rgba(233,168,32,.16)' : 'rgba(233,168,32,.30)';
+    ctx.beginPath(); ctx.arc(W * 0.86, H * 0.16, Math.min(W, H) * 0.13, 0, 7); ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(253,240,220,.14)' : 'rgba(217,111,78,.20)';
+    ctx.lineWidth = 3; ctx.setLineDash([2, 10]); ctx.lineCap = 'round';
+    [0.2, 0.28].forEach(function (k) {
+      ctx.beginPath(); ctx.arc(W * 0.86, H * 0.16, Math.min(W, H) * k, Math.PI * 0.55, Math.PI * 1.25); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    /* board tray */
+    ctx.fillStyle = dark ? 'rgba(20,14,10,.35)' : 'rgba(255,250,240,.55)';
+    roundRect(g.ox - 12, g.oy - 8, cs * lv.w + 24, cs * lv.h + 24, 16); ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(253,240,220,.16)' : 'rgba(61,44,30,.14)';
+    ctx.lineWidth = 1.5;
+    roundRect(g.ox - 12, g.oy - 8, cs * lv.w + 24, cs * lv.h + 24, 16); ctx.stroke();
     if (shake > 0) {
       ctx.translate((Math.random() - 0.5) * 10 * shake, (Math.random() - 0.5) * 10 * shake);
       shake = Math.max(0, shake - 0.08);
@@ -412,28 +455,28 @@
     for (y = 0; y < lv.h; y++) for (x = 0; x < lv.w; x++) {
       var px = g.ox + x * cs, py = g.oy + y * cs, k = x + ',' + y;
       if (lv.walls[k]) {
-        ctx.fillStyle = '#4da3ff';
+        ctx.fillStyle = '#d96f4e';
         roundRect(px + 2, py + 2, cs - 4, cs - 4, 7); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,.35)';
         ctx.fillRect(px + 6, py + 6, cs - 12, 4);
-        ctx.fillStyle = '#1b1035';
+        ctx.fillStyle = '#fdf0dc';
         [[0.22,0.78],[0.78,0.78]].forEach(function (r) {
           ctx.beginPath(); ctx.arc(px + cs * r[0], py + cs * r[1], 2.6, 0, 7); ctx.fill();
         });
       } else {
-        ctx.fillStyle = (x + y) % 2 ? '#241447' : '#2a1852';
+        ctx.fillStyle = dark ? ((x + y) % 2 ? '#453322' : '#4e3a27') : ((x + y) % 2 ? '#f6e3c2' : '#fff8ec');
         roundRect(px + 2, py + 2, cs - 4, cs - 4, 7); ctx.fill();
       }
       if (lv.statics[k]) {
         ctx.save();
         ctx.beginPath(); roundRect(px + 2, py + 2, cs - 4, cs - 4, 7); ctx.clip();
-        ctx.fillStyle = 'rgba(255,107,94,.28)'; ctx.fillRect(px, py, cs, cs);
-        ctx.strokeStyle = 'rgba(255,107,94,.55)'; ctx.lineWidth = 5;
+        ctx.fillStyle = 'rgba(232,72,63,.22)'; ctx.fillRect(px, py, cs, cs);
+        ctx.strokeStyle = 'rgba(232,72,63,.5)'; ctx.lineWidth = 5;
         for (var i = -1; i < 3; i++) {
           ctx.beginPath(); ctx.moveTo(px + i * cs * 0.5, py + cs); ctx.lineTo(px + i * cs * 0.5 + cs, py); ctx.stroke();
         }
         ctx.restore();
-        ctx.strokeStyle = '#ff6b5e'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.strokeStyle = '#e8483f'; ctx.lineWidth = 5; ctx.lineCap = 'round';
         var m = cs * 0.3;
         ctx.beginPath();
         ctx.moveTo(px + m, py + m); ctx.lineTo(px + cs - m, py + cs - m);
@@ -441,10 +484,10 @@
         ctx.stroke();
       }
       if (lv.swaps[k]) {
-        ctx.strokeStyle = '#2ee6c8'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = '#159a8c'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
         ctx.beginPath(); ctx.arc(px + cs / 2, py + cs / 2, cs * 0.36, 0, 7); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = '#2ee6c8'; ctx.font = '800 ' + Math.round(cs * 0.42) + 'px system-ui';
+        ctx.fillStyle = '#159a8c'; ctx.font = '800 ' + Math.round(cs * 0.42) + 'px system-ui';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('⇄', px + cs / 2, py + cs / 2 + 1);
       }
@@ -453,28 +496,28 @@
       if (mask & (1 << j)) return;
       var cx = g.ox + (kpos[0] + 0.5) * cs, cy = g.oy + (kpos[1] + 0.5) * cs, r = cs * 0.3;
       var bob = reduced ? 0 : Math.sin(now / 320 + j) * 2;
-      ctx.fillStyle = '#ffe45e';
+      ctx.fillStyle = '#e9a820';
       ctx.beginPath();
       ctx.moveTo(cx, cy - r + bob); ctx.lineTo(cx + r * 0.72, cy + bob);
       ctx.lineTo(cx, cy + r + bob); ctx.lineTo(cx - r * 0.72, cy + bob);
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#1b1035';
+      ctx.fillStyle = '#fdf0dc';
       ctx.beginPath(); ctx.arc(cx, cy + bob, r * 0.24, 0, 7); ctx.fill();
     });
     /* patrol sparks + next-step preview */
     lv.patrols.forEach(function (path) {
       var next = patrolAt(path, turn + 1);
-      ctx.strokeStyle = 'rgba(255,228,94,.85)'; ctx.lineWidth = 3; ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(217,111,78,.9)'; ctx.lineWidth = 3; ctx.setLineDash([5, 5]);
       ctx.beginPath();
       ctx.arc(g.ox + (next[0] + 0.5) * cs, g.oy + (next[1] + 0.5) * cs, cs * 0.34, 0, 7);
       ctx.stroke(); ctx.setLineDash([]);
       var p = patrolAt(path, turn);
       var cx = g.ox + (p[0] + 0.5) * cs, cy = g.oy + (p[1] + 0.5) * cs, r = cs * 0.34;
-      ctx.fillStyle = '#ffb454';
+      ctx.fillStyle = '#e9a820';
       ctx.beginPath();
       ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r * 0.85, cy + r * 0.75); ctx.lineTo(cx - r * 0.85, cy + r * 0.75);
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#1b1035'; ctx.font = '900 ' + Math.round(cs * 0.4) + 'px system-ui';
+      ctx.fillStyle = '#3d2c1e'; ctx.font = '900 ' + Math.round(cs * 0.4) + 'px system-ui';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('!', cx, cy + r * 0.22);
     });
@@ -482,10 +525,10 @@
     if (hintDir && now < hintUntil) {
       var d = DIRS[hintDir];
       var hx = g.ox + (bot[0] + 0.5) * cs, hy = g.oy + (bot[1] + 0.5) * cs;
-      ctx.strokeStyle = '#ffe45e'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.strokeStyle = '#e9a820'; ctx.lineWidth = 6; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(hx, hy);
       ctx.lineTo(hx + d[0] * cs * 0.85, hy + d[1] * cs * 0.85); ctx.stroke();
-      ctx.fillStyle = '#ffe45e';
+      ctx.fillStyle = '#e9a820';
       ctx.beginPath();
       ctx.arc(hx + d[0] * cs * 0.95, hy + d[1] * cs * 0.95, 7, 0, 7); ctx.fill();
     }
@@ -501,7 +544,7 @@
     drawSignal(g.ox + (sp[0] + 0.5) * cs, g.oy + (sp[1] + 0.5) * cs, cs, now);
     drawBot(g.ox + (bp[0] + 0.5) * cs, g.oy + (bp[1] + 0.5) * cs, cs, now);
     if (flash > 0) {
-      ctx.fillStyle = 'rgba(255,107,94,' + (flash * 0.35) + ')';
+      ctx.fillStyle = 'rgba(232,72,63,' + (flash * 0.3) + ')';
       ctx.fillRect(0, 0, W, H);
       flash = Math.max(0, flash - 0.06);
     }
@@ -520,33 +563,33 @@
   }
   function drawBot(cx, cy, cs, now) {
     var r = cs * 0.34;
-    ctx.fillStyle = '#ff6b5e';
+    ctx.fillStyle = '#e8483f';
     ctx.beginPath();
     ctx.moveTo(cx - r * 0.7, cy + r * 0.45);
     ctx.lineTo(cx - r * 1.7, cy + r * 0.85);
     ctx.lineTo(cx - r * 0.65, cy + r * 0.95);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#2ee6c8'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#159a8c'; ctx.lineWidth = 4; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy - r * 1.45); ctx.stroke();
-    ctx.fillStyle = '#ffe45e';
+    ctx.fillStyle = '#e9a820';
     ctx.beginPath(); ctx.arc(cx, cy - r * 1.55, r * 0.2, 0, 7); ctx.fill();
-    ctx.fillStyle = '#2ee6c8';
+    ctx.fillStyle = '#159a8c';
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
-    ctx.fillStyle = '#1b1035';
+    ctx.fillStyle = '#fdf0dc';
     ctx.beginPath(); ctx.arc(cx - r * 0.34, cy - r * 0.12, r * 0.13, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(cx + r * 0.34, cy - r * 0.12, r * 0.13, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#1b1035'; ctx.lineWidth = 3;
+    ctx.strokeStyle = '#fdf0dc'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(cx, cy + r * 0.18, r * 0.38, 0.25, Math.PI - 0.25); ctx.stroke();
   }
   function drawSignal(cx, cy, cs, now) {
     var r = cs * 0.32;
     var pulse = reduced ? 0 : Math.sin(now / 280) * 2;
-    ctx.strokeStyle = 'rgba(124,92,255,.45)'; ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(232,72,63,.45)'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(cx, cy, r + 7 + pulse, -0.7, 0.7); ctx.stroke();
     ctx.beginPath(); ctx.arc(cx, cy, r + 7 + pulse, Math.PI - 0.7, Math.PI + 0.7); ctx.stroke();
-    ctx.strokeStyle = '#7c5cff'; ctx.lineWidth = 7;
+    ctx.strokeStyle = '#e8483f'; ctx.lineWidth = 7;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = '#e8483f';
     ctx.beginPath(); ctx.arc(cx, cy, r * 0.3, 0, 7); ctx.fill();
   }
 
@@ -586,7 +629,8 @@
   els.ovMenu.addEventListener('click', function () {
     S.running = false; S.paused = false; S.over = false;
     els.overlay.classList.add('hidden');
-    els.play.classList.add('hidden');
+    showHud(false);
+    els.banner.classList.add('hidden');
     els.start.classList.remove('hidden');
     refreshStart();
   });
@@ -603,12 +647,42 @@
     muted = !muted; store('muted', muted ? '1' : '0'); refreshSound();
     if (!muted) beep(660, 880, 0.1, 'sine', 0.09);
   });
-  document.querySelectorAll('#pad button').forEach(function (b) {
-    b.addEventListener('click', function () { doMove(b.getAttribute('data-dir')); });
+  els.btnWait.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); els.btnWait.classList.add('on'); doMove('wait');
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
+    els.btnWait.addEventListener(t, function () { els.btnWait.classList.remove('on'); });
+  });
+
+  /* fullscreen: red button inside the game, also in the menu.
+     Safari iPhone has no element fullscreen: button hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { els.btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) els.btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  els.btnFs.addEventListener('click', function () {
+    els.btnFs.blur();
+    var pr;
+    try {
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+    } catch (err) { els.btnFs.classList.add('hidden'); return; }
+    if (pr && pr.catch) pr.catch(function () { els.btnFs.classList.add('hidden'); });
   });
 
   document.addEventListener('keydown', function (e) {
     var k = e.key;
+    if (k === 'Escape' && fsElement()) return; // Esc exits fullscreen, no pause
     if (!els.start.classList.contains('hidden')) {
       if (k === 'Enter' || k === ' ') { e.preventDefault(); els.btnPlay.click(); }
       return;
@@ -640,10 +714,12 @@
     if (document.hidden && S.running && !S.paused && !S.over) pauseGame();
   });
 
+  window.addEventListener('resize', resize);
+  window.addEventListener('pewplay-theme', function () { draw(performance.now()); });
   refreshSound();
   refreshStart();
   hud();
-  draw(performance.now());
+  resize();
 
   /* hooks for screenshots and headless tests */
   window.Reconnect = {
