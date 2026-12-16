@@ -2,19 +2,19 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Reconnect",
   "description": "Steer a little router bot and its mirrored signal back together across eight tower floors in this free puzzle game you play in your browser.",
-  "about": "Somewhere in the signal tower, a round little router bot has lost its signal. The trouble is that the signal will not sit still: every step the bot takes, the violet signal ring drifts exactly the opposite way. You steer both at once, and the floor is only reconnected when the two of them land on precisely the same square.\n\nWalls are your best friends, because they block the bot and the signal separately — push one of you against a wall and the other keeps moving, which is how you change your spacing. Eight floors add new trouble one piece at a time: striped static fields that zap the attempt, golden keys that must all be collected before the meeting counts, swap pads that exchange your places, and patrol sparks that step along their route after every move you make, with a dotted ring showing where they land next.\n\nEvery floor has a par, worked out exactly, and beating it pays the big points. Gentle mode gives endless undos and hints, Classic rations them, and Overdrive multiplies your score by one and a half. Unlocked floors and best scores are saved on your device.",
-  "howToPlay": "Arrow keys, WASD, swipe or the on-screen pad move the teal bot one square; the violet signal ring mirrors you in the opposite direction. Walls block each of you separately. Collect every golden key, avoid striped static and patrol sparks, then bring bot and signal onto the same square to reconnect the floor. Space waits a turn, U undoes, H hints.",
+  "about": "Somewhere in the signal tower, a round little router bot has lost its signal. The trouble is that the signal will not sit still: every step the bot takes, the coral signal ring drifts exactly the opposite way. You steer both at once, and the floor is only reconnected when the two of them land on precisely the same square.\n\nWalls are your best friends, because they block the bot and the signal separately — push one of you against a wall and the other keeps moving, which is how you change your spacing. Eight floors add new trouble one piece at a time: striped static fields that zap the attempt, golden keys that must all be collected before the meeting counts, swap pads that exchange your places, and patrol sparks that step along their route after every move you make, with a dotted ring showing where they land next.\n\nEvery floor has a par, worked out exactly, and beating it pays the big points. Gentle mode gives endless undos and hints, Classic rations them, and Overdrive multiplies your score by one and a half. Unlocked floors and best scores are saved on your device.",
+  "howToPlay": "Arrow keys, WASD or a swipe on the board move the teal bot one square; the coral signal ring mirrors you in the opposite direction. Walls block each of you separately. Collect every golden key, avoid striped static and patrol sparks, then bring bot and signal onto the same square to reconnect the floor. Space or the WAIT button waits a turn, U undoes, H hints. The red button top-right is fullscreen.",
   "controls": [
     {
       "input": "Arrow keys / WASD",
       "action": "Move the bot (the signal mirrors you)"
     },
     {
-      "input": "Swipe / on-screen pad",
+      "input": "Swipe on the board",
       "action": "Move the bot (the signal mirrors you)"
     },
     {
-      "input": "Space",
+      "input": "Space / WAIT button",
       "action": "Wait a turn (patrol sparks still step)"
     },
     {
@@ -27,11 +27,15 @@
     },
     {
       "input": "Esc / P",
-      "action": "Pause or resume"
+      "action": "Pause or resume (Esc leaves fullscreen first)"
     },
     {
       "input": "M",
       "action": "Mute or unmute"
+    },
+    {
+      "input": "Red button (top-right)",
+      "action": "Fullscreen on or off"
     }
   ],
   "tips": [
@@ -48,7 +52,7 @@
     },
     {
       "question": "Can I play Reconnect on a phone or tablet?",
-      "answer": "Yes. Swipe on the board or use the on-screen pad; it works in both portrait and landscape."
+      "answer": "Yes. Swipe on the board to move and tap WAIT to pass a turn; it works in both portrait and landscape, and the red button top-right gives you fullscreen."
     },
     {
       "question": "What happens if I touch the static?",

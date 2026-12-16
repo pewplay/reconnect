@@ -6,16 +6,17 @@ Steer a little router bot and its mirrored signal back together across eight tow
 
 ## How to play
 
-Arrow keys, WASD, swipe or the on-screen pad move the teal bot one square; the violet signal ring mirrors you in the opposite direction. Walls block each of you separately. Collect every golden key, avoid striped static and patrol sparks, then bring bot and signal onto the same square to reconnect the floor. Space waits a turn, U undoes, H hints.
+Arrow keys, WASD or a swipe on the board move the teal bot one square; the coral signal ring mirrors you in the opposite direction. Walls block each of you separately. Collect every golden key, avoid striped static and patrol sparks, then bring bot and signal onto the same square to reconnect the floor. Space or the WAIT button waits a turn, U undoes, H hints. The red button top-right is fullscreen.
 
 | Input | Action |
 |---|---|
 | Arrow keys / WASD | Move the bot (the signal mirrors you) |
-| Swipe / on-screen pad | Move the bot (the signal mirrors you) |
-| Space | Wait a turn (patrol sparks still step) |
+| Swipe on the board | Move the bot (the signal mirrors you) |
+| Space / WAIT button | Wait a turn (patrol sparks still step) |
 | U / H | Undo / hint |
 | R | Restart the current floor |
-| Esc / P | Pause or resume |
+| Esc / P | Pause or resume (Esc leaves fullscreen first) |
+| Red button (top-right) | Fullscreen on or off |
 | M | Mute or unmute |
 
 ## Run it locally

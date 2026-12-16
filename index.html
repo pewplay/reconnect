@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1b1035">
+  <meta name="theme-color" content="#fdf0dc">
   <title>Reconnect</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
@@ -11,61 +11,66 @@
 </head>
 <body>
   <main id="app">
-    <section id="play" class="hidden" aria-label="Reconnect game">
-      <header id="head">
-        <div class="stat"><span class="stat-label">Floor</span><span id="stat-floor" class="stat-value">1/8</span></div>
-        <div class="stat"><span class="stat-label">Moves</span><span id="stat-moves" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Par</span><span id="stat-par" class="stat-value">–</span></div>
-        <div class="stat"><span class="stat-label">Keys</span><span id="stat-keys" class="stat-value">◆ 0/0</span></div>
-        <div class="stat"><span class="stat-label">Score</span><span id="stat-score" class="stat-value">0</span></div>
-        <div class="topbar">
-          <button id="btn-undo" class="pp-iconbtn" type="button" aria-label="Undo move">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5v-3h5a5 5 0 0 1 0 10h-3v-2.4h3a2.6 2.6 0 0 0 0-5.2H9z"/></svg>
-          </button>
-          <button id="btn-hint" class="pp-iconbtn" type="button" aria-label="Hint">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v1.6H9zM10 22h4v.8h-4z"/></svg>
-          </button>
-          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
-          </button>
-          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-      </header>
-      <div id="stage">
-        <canvas id="game" width="960" height="720" role="img" aria-label="A grid floor of a signal tower. A round teal router bot and a violet signal ring move in opposite directions; bring them onto the same square without touching striped static fields or patrol sparks."></canvas>
-        <div id="banner" class="hidden" aria-hidden="true"></div>
+    <canvas id="game" role="img" aria-label="A grid floor of a signal tower at dawn. A round teal router bot and a coral signal ring move in opposite directions; bring them onto the same square without touching striped static fields or patrol sparks."></canvas>
+
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">Classic</div>
+      <div class="mode-sub" id="hud-mode-sub">Floor 1/8 · Lobby Link</div>
+    </div>
+
+    <div id="scoreboard" class="hidden" aria-live="off">
+      <div class="sb-side left">
+        <div class="sb-name">Moves</div>
+        <div class="sb-score" id="stat-moves">0</div>
+        <div class="sb-sub" id="stat-par">par –</div>
       </div>
-      <div id="pad" aria-label="Move controls">
-        <span></span>
-        <button type="button" data-dir="up" aria-label="Move up">▲</button>
-        <span></span>
-        <button type="button" data-dir="left" aria-label="Move left">◀</button>
-        <button type="button" data-dir="wait" aria-label="Wait a turn">●</button>
-        <button type="button" data-dir="right" aria-label="Move right">▶</button>
-        <span></span>
-        <button type="button" data-dir="down" aria-label="Move down">▼</button>
-        <span></span>
+      <div class="sb-mid">
+        <span>MEET ON</span><span>ONE SQUARE</span>
+        <span class="sb-keys" id="stat-keys">◆ 0/0</span>
       </div>
-      <p id="log" aria-live="polite">Arrows move the bot one way and the signal the opposite way. Bring them together on one square.</p>
-      <p id="hint"><strong>Arrows / WASD / swipe / pad</strong> move the teal bot; the violet signal ring mirrors you. Walls block each of you separately — that is how you change your spacing. Collect every <strong>◆ key</strong>, then meet on one square. Avoid striped <strong>✕ static</strong> and patrol <strong>▲ sparks</strong> (the dotted ring shows where a spark steps next); <strong>⇄ swap pads</strong> exchange your places. <strong>Space</strong> waits, <strong>U</strong> undo, <strong>H</strong> hint, <strong>R</strong> restart floor, <strong>Esc</strong> pause, <strong>M</strong> sound.</p>
-    </section>
+      <div class="sb-side right">
+        <div class="sb-name">Score</div>
+        <div class="sb-score" id="stat-score">0</div>
+        <div class="sb-sub" id="stat-floor">floor 1/8</div>
+      </div>
+    </div>
+
+    <div id="banner" class="hidden" aria-hidden="true"></div>
+    <p id="log" class="hidden" aria-live="polite"></p>
+    <button id="btn-wait" class="hidden" type="button" aria-label="Wait a turn">WAIT</button>
+
+    <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-undo" class="pp-iconbtn hidden" type="button" aria-label="Undo move">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5v-3h5a5 5 0 0 1 0 10h-3v-2.4h3a2.6 2.6 0 0 0 0-5.2H9z"/></svg>
+      </button>
+      <button id="btn-hint" class="pp-iconbtn hidden" type="button" aria-label="Hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v1.6H9zM10 22h4v.8h-4z"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
 
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
         <header class="pp-start-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#1b1035"/><circle cx="17" cy="30" r="9" fill="#2ee6c8"/><circle cx="14" cy="27" r="2" fill="#1b1035"/><circle cx="20" cy="27" r="2" fill="#1b1035"/><path d="M17 21v-6" stroke="#2ee6c8" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="13" r="3" fill="#ff6b5e"/><circle cx="37" cy="30" r="8" fill="none" stroke="#7c5cff" stroke-width="4"/><circle cx="37" cy="30" r="2.6" fill="#fff"/><path d="M25 30h4" stroke="#ffe45e" stroke-width="3" stroke-dasharray="3 3"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#fdf0dc"/><rect x="6" y="34" width="40" height="12" rx="3" fill="#f6e3c2"/><circle cx="17" cy="29" r="9" fill="#159a8c"/><circle cx="14" cy="26" r="2" fill="#fdf0dc"/><circle cx="20" cy="26" r="2" fill="#fdf0dc"/><path d="M17 20v-6" stroke="#159a8c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="12" r="3" fill="#e9a820"/><circle cx="37" cy="29" r="8" fill="none" stroke="#e8483f" stroke-width="4"/><circle cx="37" cy="29" r="2.6" fill="#e8483f"/><path d="M26 29h3" stroke="#e9a820" stroke-width="3" stroke-dasharray="3 3"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Reconnect</h1>
-            <p class="pp-start-lead">A little router bot has lost its signal somewhere in the tower. Every step you take, the signal drifts the opposite way — steer both at once and bring them back together.</p>
+            <p class="pp-start-lead">A little router bot has lost its signal somewhere in the tower. Every step you take, the coral signal ring drifts the opposite way — steer both at once and bring them back together on one square. Swipe or use the arrow keys; the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 960 150" aria-hidden="true"><rect width="960" height="150" fill="#1b1035"/><rect x="20" y="18" width="52" height="52" rx="8" fill="#2a1852"/><rect x="20" y="76" width="52" height="52" rx="8" fill="#241447"/><rect x="78" y="18" width="52" height="52" rx="8" fill="#241447"/><rect x="78" y="76" width="52" height="52" rx="8" fill="#2a1852"/><rect x="136" y="18" width="52" height="52" rx="8" fill="#2a1852"/><rect x="136" y="76" width="52" height="52" rx="8" fill="#241447"/><rect x="194" y="18" width="52" height="52" rx="8" fill="#241447"/><rect x="194" y="76" width="52" height="52" rx="8" fill="#2a1852"/><rect x="252" y="18" width="52" height="52" rx="8" fill="#2a1852"/><rect x="252" y="76" width="52" height="52" rx="8" fill="#241447"/><rect x="310" y="18" width="52" height="52" rx="8" fill="#241447"/><rect x="310" y="76" width="52" height="52" rx="8" fill="#2a1852"/><rect x="368" y="18" width="52" height="52" rx="8" fill="#2a1852"/><rect x="368" y="76" width="52" height="52" rx="8" fill="#241447"/><rect x="426" y="18" width="52" height="52" rx="8" fill="#241447"/><rect x="426" y="76" width="52" height="52" rx="8" fill="#2a1852"/><rect x="484" y="18" width="52" height="52" rx="8" fill="#2a1852"/><rect x="484" y="76" width="52" height="52" rx="8" fill="#241447"/><rect x="542" y="18" width="52" height="52" rx="8" fill="#241447"/><rect x="542" y="76" width="52" height="52" rx="8" fill="#2a1852"/><rect x="600" y="18" width="52" height="52" rx="8" fill="#2a1852"/><rect x="600" y="76" width="52" height="52" rx="8" fill="#241447"/><rect x="658" y="18" width="52" height="52" rx="8" fill="#241447"/><rect x="658" y="76" width="52" height="52" rx="8" fill="#2a1852"/><rect x="716" y="18" width="52" height="52" rx="8" fill="#2a1852"/><rect x="716" y="76" width="52" height="52" rx="8" fill="#241447"/><rect x="774" y="18" width="52" height="52" rx="8" fill="#241447"/><rect x="774" y="76" width="52" height="52" rx="8" fill="#2a1852"/><rect x="832" y="18" width="52" height="52" rx="8" fill="#2a1852"/><rect x="832" y="76" width="52" height="52" rx="8" fill="#241447"/><rect x="890" y="18" width="52" height="52" rx="8" fill="#241447"/><rect x="890" y="76" width="52" height="52" rx="8" fill="#2a1852"/><rect x="466" y="18" width="52" height="52" rx="8" fill="#4da3ff"/><rect x="466" y="76" width="52" height="52" rx="8" fill="#4da3ff"/><path d="M184 30l14 14-14 14-14-14z" fill="#ffe45e"/><circle cx="184" cy="44" r="4" fill="#1b1035"/><path d="M788 88l24 24M812 88l-24 24" stroke="#ff6b5e" stroke-width="8" stroke-linecap="round"/><path d="M250 102h150M400 102l-16-9v18z" stroke="#ffe45e" stroke-width="5" stroke-dasharray="9 8" fill="none"/><path d="M710 102H560M560 102l16-9v18z" stroke="#ffe45e" stroke-width="5" stroke-dasharray="9 8" fill="none"/><circle cx="210" cy="102" r="24" fill="#2ee6c8"/><circle cx="202" cy="96" r="4" fill="#1b1035"/><circle cx="218" cy="96" r="4" fill="#1b1035"/><path d="M192 114l-28 8 27 7z" fill="#ff6b5e"/><path d="M210 78v-14" stroke="#2ee6c8" stroke-width="5" stroke-linecap="round"/><circle cx="210" cy="60" r="6" fill="#ffe45e"/><circle cx="750" cy="102" r="22" fill="none" stroke="#7c5cff" stroke-width="9"/><circle cx="750" cy="102" r="6" fill="#fff"/><path d="M726 88a30 30 0 0 0 0 28M774 88a30 30 0 0 1 0 28" stroke="#7c5cff" stroke-width="5" fill="none" opacity=".55"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 960 150" aria-hidden="true"><rect width="960" height="150" fill="#fdf0dc"/><g id="tiles"></g><rect x="466" y="18" width="52" height="52" rx="8" fill="#d96f4e"/><rect x="466" y="76" width="52" height="52" rx="8" fill="#d96f4e"/><path d="M184 30l14 14-14 14-14-14z" fill="#e9a820"/><circle cx="184" cy="44" r="4" fill="#fdf0dc"/><path d="M848 88l24 24M872 88l-24 24" stroke="#e8483f" stroke-width="8" stroke-linecap="round"/><path d="M250 102h150M400 102l-16-9v18z" stroke="#e9a820" stroke-width="5" stroke-dasharray="9 8" fill="none"/><path d="M710 102H560M560 102l16-9v18z" stroke="#e9a820" stroke-width="5" stroke-dasharray="9 8" fill="none"/><circle cx="210" cy="102" r="24" fill="#159a8c"/><circle cx="202" cy="96" r="4" fill="#fdf0dc"/><circle cx="218" cy="96" r="4" fill="#fdf0dc"/><path d="M210 78v-14" stroke="#159a8c" stroke-width="5" stroke-linecap="round"/><circle cx="210" cy="60" r="6" fill="#e9a820"/><circle cx="750" cy="102" r="22" fill="none" stroke="#e8483f" stroke-width="9"/><circle cx="750" cy="102" r="6" fill="#e8483f"/><path d="M726 88a30 30 0 0 0 0 28M774 88a30 30 0 0 1 0 28" stroke="#e8483f" stroke-width="5" fill="none" opacity=".5"/></svg>
             <h2 class="pp-mode-title">Eight floors, one mirrored pair</h2>
-            <p class="pp-mode-text"><strong>Gentle</strong>: endless undo and hints. <strong>Classic</strong>: 5 undos, 3 hints a floor. <strong>Overdrive ×1.5</strong>: 2 undos, no hints, score and a half. Beat par for the big points; a zap costs 100.</p>
+            <p class="pp-mode-text"><strong>Gentle</strong>: endless undo and hints. <strong>Classic</strong>: 5 undos, 3 hints a floor. <strong>Overdrive ×1.5</strong>: 2 undos, no hints, score and a half. Walls block each of you separately — that is how you change your spacing. Beat par for the big points; a zap costs 100.</p>
             <div class="pp-seg" role="group" aria-label="Mode">
               <button type="button" data-mode="gentle">Gentle</button>
               <button type="button" data-mode="classic">Classic</button>
@@ -82,7 +87,7 @@
     <div id="overlay" class="pp-overlay hidden">
       <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
         <div class="pp-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#1b1035"/><circle cx="20" cy="30" r="9" fill="#2ee6c8"/><circle cx="34" cy="30" r="8" fill="none" stroke="#7c5cff" stroke-width="4"/><circle cx="34" cy="30" r="2.6" fill="#fff"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#fdf0dc"/><circle cx="20" cy="29" r="9" fill="#159a8c"/><circle cx="36" cy="29" r="8" fill="none" stroke="#e8483f" stroke-width="4"/><circle cx="36" cy="29" r="2.6" fill="#e8483f"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
           <h2 id="ov-name" class="pp-title"></h2>
         </div>
@@ -96,6 +101,10 @@
       </div>
     </div>
   </main>
+  <script>
+    // menu art tiles (warm checker), drawn here to keep the markup small
+    (function(){var g=document.getElementById('tiles'),s='';for(var y=0;y<2;y++)for(var x=0;x<16;x++){s+='<rect x="'+(20+x*58)+'" y="'+(18+y*58)+'" width="52" height="52" rx="8" fill="'+((x+y)%2?'#f6e3c2':'#fff8ec')+'"/>';}g.innerHTML=s;})();
+  </script>
   <script src="game.js"></script>
 </body>
 </html>
