@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Reconnect",
-  "description": "Steer a little router bot and its mirrored signal back together across eight tower floors in this free puzzle game you play in your browser.",
+  "seoTitle": "Reconnect: Free Mirror Logic Puzzle Game Online",
+  "description": "Reconnect is a free online puzzle game: steer a router bot and its mirrored signal onto the same square across eight tower floors.",
   "about": "Somewhere in the signal tower, a round little router bot has lost its signal. The trouble is that the signal will not sit still: every step the bot takes, the coral signal ring drifts exactly the opposite way. You steer both at once, and the floor is only reconnected when the two of them land on precisely the same square.\n\nWalls are your best friends, because they block the bot and the signal separately — push one of you against a wall and the other keeps moving, which is how you change your spacing. Eight floors add new trouble one piece at a time: striped static fields that zap the attempt, golden keys that must all be collected before the meeting counts, swap pads that exchange your places, and patrol sparks that step along their route after every move you make, with a dotted ring showing where they land next.\n\nEvery floor has a par, worked out exactly, and beating it pays the big points. Gentle mode gives endless undos and hints, Classic rations them, and Overdrive multiplies your score by one and a half. Unlocked floors and best scores are saved on your device.",
-  "howToPlay": "Arrow keys, WASD or a swipe on the board move the teal bot one square; the coral signal ring mirrors you in the opposite direction. Walls block each of you separately. Collect every golden key, avoid striped static and patrol sparks, then bring bot and signal onto the same square to reconnect the floor. Space or the WAIT button waits a turn, U undoes, H hints. The red button top-right is fullscreen.",
+  "howToPlay": "Reconnect is a puzzle where you bring a router bot and its signal onto the same square. Use arrow keys, WASD or swipes to move the teal bot one square; the coral signal ring moves in the opposite direction. Walls block each one separately, which lets you change their spacing. Press Space or WAIT to skip a turn, U to undo, and H for a hint.\n\nCollect every golden key before meeting. Striped static zaps the attempt, resetting the floor and costing 100 points. Swap pads exchange your positions, and patrol sparks move after each turn. There are eight floors with a par for each, and beating it earns big points. Gentle has endless undos and hints, Classic limits them, and Overdrive scores 1.5 times. Progress is saved.",
   "controls": [
     {
       "input": "Arrow keys / WASD",
@@ -47,12 +48,20 @@
   ],
   "faq": [
     {
+      "question": "How do you play Reconnect?",
+      "answer": "Move the bot while the signal mirrors you in reverse. Use walls to hold one still, collect all keys, dodge hazards, and finish each floor when both land on the same square."
+    },
+    {
+      "question": "How many levels does Reconnect have?",
+      "answer": "There are eight floors, each introducing challenges such as static fields, golden keys, swap pads or patrol sparks. Every floor has a precisely calculated par to aim for."
+    },
+    {
       "question": "Is Reconnect free to play?",
       "answer": "Yes. Reconnect is completely free and runs right in your browser, with no download or sign-up."
     },
     {
       "question": "Can I play Reconnect on a phone or tablet?",
-      "answer": "Yes. Swipe on the board to move and tap WAIT to pass a turn; it works in both portrait and landscape, and the red button top-right gives you fullscreen."
+      "answer": "Yes. Swipe on the board to move and tap WAIT to pass a turn; it works in both portrait and landscape."
     },
     {
       "question": "What happens if I touch the static?",
